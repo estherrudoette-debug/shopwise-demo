@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b7a3e" />
+  <title>Shopwise – Eat better, spend smarter</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- SCREEN 1: SETUP -->
+    <section id="screen-setup" class="screen active">
+      <div class="brand">🛒 Shopwise</div>
+      <h1>Eat better. Spend smarter. Waste less.</h1>
+      <p class="sub">Tell us where you shop and we'll plan your meals around real supermarket prices.</p>
+
+      <div class="card">
+        <label for="state">Your state</label>
+        <select id="state"><option value="">Select state</option></select>
+
+        <label for="city">Your city / area</label>
+        <select id="city" disabled><option value="">Select city</option></select>
+      </div>
+
+      <div class="card" id="store-card" style="display:none;">
+        <label>Choose your supermarkets <span class="hint">(select one or more)</span></label>
+        <div id="store-list" class="chips"></div>
+      </div>
+
+      <button id="continue-btn" class="btn" disabled>Continue</button>
+    </section>
+
+    <!-- SCREEN 2: HOME -->
+    <section id="screen-home" class="screen">
+      <div class="topbar">
+        <div class="brand">🛒 Shopwise</div>
+        <div id="location-pill" class="pill"></div>
+      </div>
+
+      <h2>What would you like to do?</h2>
+
+      <div class="mode-card" data-go="plan">
+        <div class="mode-icon">📅</div>
+        <div>
+          <h3>Plan My Meals</h3>
+          <p>Get a daily or weekly meal plan based on your budget, household size and preferences.</p>
+        </div>
+      </div>
+
+      <div class="mode-card" data-go="cook">
+        <div class="mode-icon">🥘</div>
+        <div>
+          <h3>What Can I Cook?</h3>
+          <p>Pick the ingredients you already have and get meal ideas instantly.</p>
+        </div>
+      </div>
+
+      <p id="selected-stores" class="small"></p>
+      <button id="back-setup" class="btn-link">← Change location or stores</button>
+    </section>
+
+    <!-- SCREEN 3: PLAN MY MEALS (form) -->
+    <section id="screen-plan" class="screen">
+      <button class="btn-link" data-go="home">← Back</button>
+      <h2>Plan My Meals</h2>
+
+      <div class="card">
+        <label>Household size</label>
+        <div class="stepper">
+          <button class="hh-btn" data-delta="-1">−</button>
+          <span class="hh-val">4</span>
+          <button class="hh-btn" data-delta="1">+</button>
+          <span class="hint">people</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <label for="budget">Food budget (₦) <span class="hint">· checked against your shopping list</span></label>
+        <input type="number" id="budget" value="90000" min="1000" step="500" />
+        <div class="seg" id="budget-period">
+          <button data-v="daily">Daily</button>
+          <button data-v="weekly" class="active">Weekly</button>
+        </div>
+
+        <label style="margin-top:16px;">Plan length</label>
+        <div class="seg" id="plan-length">
+          <button data-v="1">1 day</button>
+          <button data-v="7" class="active">7 days</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Food goal</label>
+        <div id="goal-chips" class="chips"></div>
+
+        <label style="margin-top:16px;">Dietary requirement <span class="hint">(optional)</span></label>
+        <div id="diet-chips" class="chips"></div>
+
+        <label style="margin-top:16px;">Food allergies</label>
+        <div id="allergy-chips" class="chips"></div>
+        <div class="other-box" data-kind="allergy">
+          <div class="add-row">
+            <input class="other-input" placeholder="Other allergy, e.g. groundnut…" />
+            <button class="btn-small other-add">Add</button>
+          </div>
+          <div class="chips other-list"></div>
+        </div>
+
+        <label style="margin-top:16px;">Foods you dislike</label>
+        <div id="dislike-chips" class="chips"></div>
+        <div class="other-box" data-kind="dislike">
+          <div class="add-row">
+            <input class="other-input" placeholder="Other food you dislike…" />
+            <button class="btn-small other-add">Add</button>
+          </div>
+          <div class="chips other-list"></div>
+        </div>
+
+        <label style="margin-top:16px;">Preferred cuisines <span class="hint">(leave empty for all)</span></label>
+        <div id="cuisine-chips" class="chips"></div>
+      </div>
+
+      <details class="card">
+        <summary>🥫 What do you already have at home? <span class="pantry-count"></span></summary>
+        <div class="pantry-box"></div>
+      </details>
+
+      <button id="generate-btn" class="btn">✨ Generate my plan</button>
+    </section>
+
+    <!-- LOADING -->
+    <section id="screen-loading" class="screen">
+      <div class="loader-wrap">
+        <div class="spinner"></div>
+        <h2>Shopwise AI is working…</h2>
+        <p id="loader-text" class="sub">Reading your preferences…</p>
+      </div>
+    </section>
+
+    <!-- SCREEN 3b: PLAN RESULT -->
+    <section id="screen-plan-result" class="screen">
+      <button class="btn-link" data-go="plan">← Edit preferences</button>
+      <h2>Your meal plan</h2>
+      <div id="plan-summary"></div>
+      <div id="plan-days"></div>
+      <button id="get-list-btn" class="btn">🧾 Get my smart shopping list</button>
+      <button id="regen-btn" class="btn btn-outline">🔄 Regenerate plan</button>
+    </section>
+
+    <!-- SCREEN 4: WHAT CAN I COOK -->
+    <section id="screen-cook" class="screen">
+      <button class="btn-link" data-go="home">← Back</button>
+      <h2>What Can I Cook?</h2>
+      <p class="sub">Tap the ingredients you have at home. Anything not listed? Add it at the bottom.</p>
+
+      <div class="card">
+        <label>Cooking for</label>
+        <div class="stepper">
+          <button class="hh-btn" data-delta="-1">−</button>
+          <span class="hh-val">4</span>
+          <button class="hh-btn" data-delta="1">+</button>
+          <span class="hint">people</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pantry-box"></div>
+      </div>
+
+      <button id="find-meals" class="btn">🔍 Find meals I can cook</button>
+      <div id="cook-results"></div>
+    </section>
+
+    <!-- SCREEN 5: SHOPPING LIST -->
+    <section id="screen-shopping" class="screen">
+      <button id="shop-back" class="btn-link">← Back</button>
+      <div id="shop-content"></div>
+    </section>
+
+    <!-- SCREEN 6: RECIPE -->
+    <section id="screen-recipe" class="screen">
+      <button id="recipe-back" class="btn-link">← Back</button>
+      <div id="recipe-content"></div>
+    </section>
+
+    <p class="demo-note">Demo with illustrative data · Prices and availability are simulated</p>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
